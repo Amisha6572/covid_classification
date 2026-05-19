@@ -81,8 +81,8 @@ def load_model():
     model_path = 'best_covid_model.h5'
     
     # 1. URL pointing directly to your GitHub Release asset
-    release_url = "https://github.com/Amisha6572/Adding_best_model/releases/download/V1.0.0/best_covid_model.h5"
-    
+    release_url = "    https://github.com/Amisha6572/covid_classification/releases/download/V1.0.0/best_covid_model.h5"
+   
     # 2. If the file isn't in the cloud server container yet, download it
     if not os.path.exists(model_path):
         try:
