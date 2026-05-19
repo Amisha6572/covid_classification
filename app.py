@@ -4,6 +4,8 @@ import numpy as np
 from PIL import Image
 import plotly.graph_objects as go
 import plotly.express as px
+import urllib.request
+import os
 
 # Page configuration
 st.set_page_config(
@@ -61,16 +63,44 @@ CLASS_COLORS = {
     'Viral Pneumonia': '#ffaa44'
 }
 
+# @st.cache_resource
+# def load_model():
+    # """Load the trained model"""
+    # try:
+    #     model = tf.keras.models.load_model('best_covid_model.h5')
+    #     return model
+    # except Exception as e:
+    #     st.error(f"Error loading model: {e}")
+    #     st.info("Please ensure 'best_covid_model.h5' is in the same directory as this app.")
+    #     return None
+
+
 @st.cache_resource
 def load_model():
-    """Load the trained model"""
+    """Load the trained model, downloading it from GitHub Releases if missing"""
+    model_path = 'best_covid_model.h5'
+    
+    # 1. URL pointing directly to your GitHub Release asset
+    release_url = "https://github.com/Amisha6572/Adding_best_model/releases/download/V1.0.0/best_covid_model.h5"
+    
+    # 2. If the file isn't in the cloud server container yet, download it
+    if not os.path.exists(model_path):
+        try:
+            with st.spinner("Downloading model weights from GitHub Release... This might take a moment."):
+                urllib.request.urlretrieve(release_url, model_path)
+                st.success("Model download successful!")
+        except Exception as download_error:
+            st.error(f"Failed to download model from release: {download_error}")
+            return None
+
+    # 3. Now load it exactly like you did before
     try:
-        model = tf.keras.models.load_model('best_covid_model.h5')
+        model = tf.keras.models.load_model(model_path)
         return model
     except Exception as e:
         st.error(f"Error loading model: {e}")
-        st.info("Please ensure 'best_covid_model.h5' is in the same directory as this app.")
         return None
+
 
 def model_has_rescaling(model):
     """Check if the model has a built-in Rescaling layer (handles normalization internally)."""
